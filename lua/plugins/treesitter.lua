@@ -1,17 +1,20 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
 	lazy = false,
-	branch = "master",
 	build = ":TSUpdate",
 	config = function()
-		-- You must call setup on the configurations module
-		require("nvim-treesitter.configs").setup({
-			-- Pass your languages as a list to ensure_installed
-			ensure_installed = { "c", "python", "lua" },
-			-- Enable syntax highlighting (highly recommended)
-			highlight = {
-				enable = true,
-			},
+		local ts = require("nvim-treesitter")
+		ts.setup({
+			install_dir = vim.fn.stdpath("data") .. "/site",
+		})
+		ts.install({ "python", "lua", "c" })
+		-- 3. Turn on modern native highlighting via Neovim core APIs
+		vim.api.nvim_create_autocmd("FileType", {
+			desc = "Enable native tree-sitter highlighting on supported files",
+			callback = function(args)
+				-- pcall prevents throwing nasty errors if a file doesn't have a parser
+				pcall(vim.treesitter.start, args.buf)
+			end,
 		})
 	end,
 }
